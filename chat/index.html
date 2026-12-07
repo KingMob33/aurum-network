@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AURUM Chat v0.8.0</title>
+<style>
+:root{color-scheme:dark;--gold:#d4af37;--line:#43391f;--panel:#191919;--muted:#aaa}*{box-sizing:border-box}body{margin:0;height:100dvh;background:#101010;color:#eee;font:15px system-ui,sans-serif;display:flex;flex-direction:column}header{padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel)}h1{margin:0;color:var(--gold);font-size:22px;letter-spacing:2px}small,.muted{color:var(--muted);font-size:12px;overflow-wrap:anywhere}#own{margin-top:5px}#layout{flex:1;min-height:0;display:flex}aside{width:34%;min-width:230px;max-width:340px;border-right:1px solid var(--line);padding:12px;overflow:auto;background:var(--panel)}input,textarea{font:inherit;color:#eee;background:#222;border:1px solid #454545;border-radius:9px;padding:10px;width:100%;min-width:0}button{font:inherit;cursor:pointer;border:0;border-radius:9px;background:var(--gold);color:#151515;font-weight:650;padding:10px 13px}button:disabled{opacity:.4;cursor:default}#search{margin:10px 0}#contacts{display:flex;flex-direction:column;gap:5px}.contact{background:#242424;color:#eee;text-align:left;width:100%;display:block;border:1px solid transparent}.contact.active{border-color:var(--gold);background:#2c2515}.contact strong{display:block;overflow-wrap:anywhere}.contact small{display:block}.online{color:#70ce9b}.offline{color:#b2a16b}details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--gold)}#add{display:grid;gap:8px;margin-top:10px}textarea{height:110px;resize:vertical;font:12px monospace}#chat{flex:1;min-width:0;display:flex;flex-direction:column}#title{padding:12px 16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#title strong{color:var(--gold);font-size:17px}#messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px}.bubble{max-width:85%;padding:11px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.in{align-self:flex-start;background:#282828}.out{align-self:flex-end;background:var(--gold);color:#111}.time{font-size:10px;opacity:.65;margin-top:5px}#sendForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}#sendForm input{flex:1}#error,#addError{font-size:12px;color:#ff9999;overflow-wrap:anywhere;padding:3px 10px}footer{text-align:center;padding:6px;color:#999;font-size:10px}@media(max-width:650px){#layout{flex-direction:column}aside{width:100%;max-width:none;min-width:0;max-height:43%;border-right:0;border-bottom:1px solid var(--line)}#contacts{display:flex;flex-direction:row;overflow-x:auto}.contact{min-width:145px;width:auto}#chat{min-height:0}header{padding:10px 12px}#search{margin:6px 0}details{margin-top:6px;padding-top:6px}}
+#identityStatus{margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;overflow-wrap:anywhere}#identityStatus.valid{color:#70ce9b}#identityStatus.recommended{color:#e1c34c}#identityStatus.urgent{color:#ed923d}#identityStatus.expired{color:#ff9999}#identityStatus.unknown{color:var(--muted)}
+#contactTools{margin:0;padding:6px 12px;border:0}#contactTools .actions{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}#contactTools button{font-size:12px;padding:6px 9px}#contactFilter{background:#222;color:#eee;border:1px solid #454545;padding:6px;width:100%;margin-bottom:8px}#manageResult{overflow-wrap:anywhere}
+</style></head>
+<body><header><h1>AURUM CHAT <small>v0.8.0 Windows preview</small></h1><div id="own" class="muted">Loading local identity…</div><div id="identityStatus" class="unknown" role="status">Checking certificate validity…</div></header>
+<div id="layout"><aside><strong>Contacts</strong><input id="search" placeholder="Search wallet or local alias" autocomplete="off"><select id="contactFilter" aria-label="Contact list"><option value="">Active contacts</option><option value="archived">Archived contacts</option><option value="removed">Removed contacts</option></select><div id="contacts"></div>
+<details id="identitySecurity"><summary>Identity &amp; Security</summary><p class="muted">Contact certificates renew automatically when eligible. By default, a device change requires your approval.</p><div id="autoRotationStatus" role="status" class="muted">Checking local preference…</div><button type="button" id="autoRotationToggle" disabled>Change automatic device approval</button><p class="muted">Automatic approval trusts new device certificates signed by a contact's wallet. If that wallet's seed is stolen, an attacker could register a device. Previous history and pending messages remain archived; pending messages are never moved to the new device.</p><div id="autoRotationResult" class="muted" role="status"></div><hr><div id="ownPublicationStatus" class="muted" role="status">Checking publication preference…</div><button type="button" id="ownPublicationToggle" disabled>Change automatic publication</button><p class="muted">After you publish this device once, AURUM can publish newer signed certificates for the same device automatically. The public directory receives your wallet address, device identity, public key and signed certificate, never your seed or password. A new or replacement device must be published explicitly. Turning this off stops automatic updates; it does not remove a published identity.</p><div id="ownPublicationResult" class="muted" role="status"></div></details><details id="lookupPanel" open><summary>+ Find wallet online</summary><form id="lookup" style="display:grid;gap:8px;margin-top:10px"><input id="walletLookup" placeholder="aur1… wallet address" required maxlength="42" autocomplete="off"><input id="lookupAlias" placeholder="Local alias (optional)" maxlength="80"><button id="lookupButton">FIND &amp; ADD</button></form><div id="lookupResult" class="muted" role="status"></div><button id="publish" type="button" style="margin-top:8px">PUBLISH MY WALLET</button><div id="publishResult" class="muted" role="status"></div><small>Publishing makes your wallet-to-device mapping available to directory users. Both users must add each other for this preview.</small></details><details id="importPanel"><summary>+ Add verified contact</summary><form id="add"><input id="alias" placeholder="Local alias" maxlength="80" required><textarea id="cert" placeholder="Paste signed identity JSON" maxlength="8192" required></textarea><button id="addButton">VERIFY &amp; ADD</button></form><div id="addError" role="alert"></div><small>Aliases are private labels, not public registrations. Import only certificates received from people you trust.</small></details></aside>
+<section id="chat"><div id="title"><strong>Select a contact</strong><div id="connection" class="muted">No conversation selected</div></div><details id="contactTools"><summary>Contact options</summary><div class="actions"><button type="button" id="renameContact">Rename</button><button type="button" id="copyContact">Copy wallet</button><button type="button" id="refreshContact">Refresh certificate</button><button type="button" id="rotateContact">Review device change</button><button type="button" id="viewRetired">Previous devices</button><button type="button" id="reconnectContact">Reconnect</button><button type="button" id="archiveContact">Archive</button><button type="button" id="restoreContact">Restore</button><button type="button" id="removeContact">Remove</button></div><div id="manageEdit" hidden><input id="manageValue" aria-label="Contact alias or wallet address" maxlength="80"><div class="actions"><button type="button" id="manageConfirm">Save</button><button type="button" id="manageCancel">Cancel</button></div></div><div id="manageResult" class="muted" role="status"></div><div id="retiredPanel" hidden style="max-height:240px;overflow:auto;overflow-wrap:anywhere"><strong>Previous devices — read only</strong><select id="retiredSelect" aria-label="Previous device"></select><button type="button" id="loadRetired">Read archive</button><button type="button" id="closeRetired">Close</button><div id="retiredContent" style="white-space:pre-wrap"></div></div></details><div id="deviceChangeNotice" hidden style="flex:none;margin:4px 8px;padding:8px;border:1px solid #a88a42;border-radius:8px;background:#282317;max-height:30%;overflow:auto;overflow-wrap:anywhere"><div id="deviceChangeText"><strong style="color:#e1c34c">Device change detected</strong><p style="margin:4px 0">A new device certificate signed by this wallet was found. Verify the change with your contact. Until you approve, messages still target the previous device. After approval, its history and pending messages remain archived and are not transferred.</p></div><button type="button" id="deviceChangeReview">Review device change</button><div id="deviceChangeResult" role="status" class="muted"></div></div><div id="historyWarning" role="alert" style="color:#ff9999;padding:0 12px"></div><button id="clearHistory" type="button" disabled style="align-self:flex-end;margin:6px 12px">Clear local history</button><div id="offlineNotice" class="muted" role="status" style="padding:4px 12px"></div><main id="messages"></main><div id="error" role="alert"></div><form id="sendForm"><input id="message" placeholder="Write a message…" maxlength="2000" autocomplete="off"><button id="send" disabled>SEND</button></form></section></div><footer>Noise · Circuit Relay v2 · verified wallet certificates · local encrypted history · encrypted history and local outbox</footer>
+<script>
+'use strict';const $=id=>document.getElementById(id),headers={'X-Aurum-Token':'__TOKEN__','Content-Type':'application/json'};let state={contacts:[]},selected='',previous='',busy=false,healthy=false,managing=false,editWallet='',editAction='',draftKey='',retiredWallet='',retiredGeneration=0;const drafts=new Map();
+function identityNotice(s,available){
+  if(!available)return {kind:'unknown',text:'Identity status unavailable'};
+  const expires=s.identity_expires_at;
+  if(!Number.isSafeInteger(expires)||expires<=0)return {kind:'unknown',text:'Certificate expiry unavailable'};
+  const date=new Date(expires*1000);
+  if(!Number.isFinite(date.getTime()))return {kind:'unknown',text:'Certificate expiry unavailable'};
+  const kind=s.expired?'expired':s.identity_status;
+  const labels={valid:'Identity valid',recommended:'Renewal recommended (7 days or less)',urgent:'Renewal urgent (24 hours or less)',expired:'Identity expired - messaging blocked'};
+  if(!Object.prototype.hasOwnProperty.call(labels,kind))return {kind:'unknown',text:'Certificate status unavailable'};
+  const action=kind==='valid'?'':' | Renew with the authorized Identity Signer; then restart Chat with the renewed certificate. Wallet integration pending.';
+  return {kind,text:labels[kind]+' | Expires: '+date.toLocaleString()+action};
+}
+function renderIdentity(){const n=identityNotice(state,healthy),el=$('identityStatus');if(el.className!==n.kind)el.className=n.kind;if(el.textContent!==n.text)el.textContent=n.text;}
+function saveDraft(){if(draftKey)drafts.set(draftKey,$('message').value);}
+function syncDraft(c){const key=c?.peer_id?c.wallet+'/'+c.peer_id:'';if(key===draftKey)return;saveDraft();draftKey=key;$('message').value=drafts.get(key)||'';}
+function render(){renderIdentity();renderRotationPolicy();renderOwnPublication();const q=$('search').value.trim().toLowerCase(),all=(state.contacts||[]).filter(c=>(c.status||'')===$('contactFilter').value);if(!all.some(c=>c.wallet===selected))selected=all[0]?.wallet||'';const c=all.find(c=>c.wallet===selected);syncDraft(c);$('own').textContent=(state.expired?'Certificate expired · ':'Verified local wallet · ')+(state.wallet||'');const list=$('contacts');list.replaceChildren();for(const item of [...all].sort((a,b)=>a.alias.localeCompare(b.alias))){if(q&&!item.alias.toLowerCase().includes(q)&&!item.wallet.toLowerCase().includes(q))continue;const b=document.createElement('button');b.type='button';b.className='contact'+(item.wallet===selected?' active':'');const n=document.createElement('strong'),s=document.createElement('small');n.textContent=item.alias;s.className=item.connected&&!item.device_change_detected?'online':'offline';s.textContent=item.status==='removed'?'Removed':item.device_change_detected?'⚠ Device change detected':item.expired?'Certificate expired':item.connected?'● Verified online':'○ Offline / connecting';b.append(n,s);b.onclick=()=>{selected=item.wallet;previous='';$('error').textContent='';render()};list.append(b)}if(!all.length){const e=document.createElement('small');e.textContent='No contacts. Find a published wallet or import a certificate.';list.append(e)}$('title').firstElementChild.textContent=c?c.alias:'Select a contact';$('connection').textContent=c?(c.status==='removed'?'Removed · ':c.device_change_detected?'Device change detected · ':c.connected?'Verified online · ':c.expired?'Certificate expired · ':'Offline / connecting · ')+c.wallet:'No conversation selected';$('historyWarning').textContent=c?.history_error?'WARNING: history not saved; messages may be lost at restart.':'';const queued=c?.outbox||[],unresolved=queued.some(m=>!['transmitted','delivered'].includes(m.status));$('clearHistory').disabled=!healthy||!c||!c.peer_id||busy||managing||unresolved;renderContactTools(c);renderDeviceNotice(c);$('send').disabled=!healthy||busy||managing||!c||!c.peer_id||!!c.status||c.expired||state.expired;$('offlineNotice').textContent=c?.outbox_error?'Outbox write or transfer incomplete. Check message status.':c&&!c.status&&!c.expired&&!state.expired&&!c.connected?'Recipient offline. Messages are saved encrypted on this device and sent automatically when reachable while this app is running.':c?.connected&&!c.receipt_capable?'Legacy peer: delivery receipts unavailable. Previously attempted reliable messages wait for an updated peer.':unresolved?'Pending messages are retained. ✓ In delivery · ✓✓ Recipient confirmed storage.':'';const messages=[...(c?.messages||[]),...queued.map(m=>({...m,direction:'out'}))].sort((a,b)=>new Date(a.time)-new Date(b.time)),snapshot=JSON.stringify([selected,c?.peer_id,messages]);if(snapshot!==previous){previous=snapshot;$('messages').replaceChildren();for(const m of messages){const b=document.createElement('div'),t=document.createElement('div'),s=document.createElement('div');b.className='bubble '+(m.direction==='out'?'out':'in');t.textContent=m.text;s.className='time';s.textContent=new Date(m.time).toLocaleString()+ (m.status?' · '+({pending:'⏳ Queued',uncertain:'⚠ Delivery uncertain — not retried automatically',transmitted:'✓ Transmitted · no receipt (legacy)',inflight:'✓ In delivery',delivered:'✓✓ Delivered'}[m.status]||''):'');b.append(t,s);if(m.status==='pending'||m.status==='uncertain'){const d=document.createElement('button');d.type='button';d.textContent=m.status==='pending'?'Cancel queued message':'Dismiss uncertain message';d.style.cssText='font-size:11px;padding:4px 6px;margin-top:6px;background:#eee';const wallet=c.wallet;d.onclick=async()=>{if(!confirm(m.status==='pending'?'Cancel this pending message? It will not be sent if still pending.':'Discard this local uncertain record? It may already have reached the recipient.'))return;try{const r=await fetch('/outbox/discard',{method:'POST',headers,body:JSON.stringify({wallet,peer_id:c.peer_id,id:m.id})});if(!r.ok)throw Error(await r.text());await refresh()}catch(e){$('error').textContent=e.message}};b.append(d)}$('messages').append(b)}$('messages').scrollTop=$('messages').scrollHeight}}
+async function refresh(){try{const r=await fetch('/state',{headers,cache:'no-store'});if(!r.ok)throw Error('Local API unavailable');state=await r.json();healthy=true;render()}catch(e){healthy=false;renderIdentity();renderRotationPolicy();renderOwnPublication();$('send').disabled=true;$('clearHistory').disabled=true;renderContactTools(null);renderDeviceNotice(null);$('connection').textContent='Local service unavailable';$('offlineNotice').textContent=''}}
+$('search').oninput=render;
+$('contactFilter').onchange=()=>{selected='';previous='';$('manageResult').textContent='';render()};
+function renderContactTools(c){
+ const blocked=!healthy||!c||managing,removed=c?.status==='removed';
+ if(editWallet&&editWallet!==c?.wallet)closeEdit();
+ for(const id of ['renameContact','refreshContact','reconnectContact','archiveContact','removeContact'])$(id).disabled=blocked||removed;
+ $('copyContact').disabled=blocked;
+ $('restoreContact').disabled=blocked||!c?.status;
+ $('archiveContact').disabled=blocked||removed||c?.status==='archived';
+ $('refreshContact').disabled=blocked||removed||!state.directory;
+ $('rotateContact').disabled=blocked||busy||removed||!state.directory||!c?.peer_id;
+ $('viewRetired').disabled=blocked||!c?.retired_peers?.length;
+ if(retiredWallet&&(!healthy||retiredWallet!==c?.wallet||!c?.retired_peers?.length))closeRetired();
+}
+async function manage(action,alias=''){
+ if(managing||!healthy||!selected)return;
+ const wallet=selected;managing=true;render();$('manageResult').textContent='Working…';
+ try{const r=await fetch('/contacts/manage',{method:'POST',headers,body:JSON.stringify({wallet,action,alias})});if(!r.ok)throw Error(await r.text());
+ if(['archive','remove','restore'].includes(action)){$('contactFilter').value=action==='archive'?'archived':action==='remove'?'removed':'';selected=wallet;previous='';$('message').value=''}
+ $('manageResult').textContent=action==='reconnect'?'Reconnect requested; waiting for the designated peer.':action==='refresh'?'Certificate checked successfully.':'Contact updated.';await refresh();
+ }catch(e){$('manageResult').textContent=e.message}finally{managing=false;render()}
+}
+function closeEdit(){editWallet='';editAction='';$('manageEdit').hidden=true;$('manageValue').value=''}
+function edit(action,value,notice){editWallet=selected;editAction=action;$('manageEdit').hidden=false;$('manageValue').hidden=action==='remove';$('manageValue').readOnly=action==='copy';$('manageValue').value=value;$('manageConfirm').hidden=action==='copy';$('manageConfirm').textContent=action==='remove'?'Confirm removal':'Save';$('manageResult').textContent=notice;if(action!=='remove'){$('manageValue').focus();$('manageValue').select()}}
+$('manageCancel').onclick=closeEdit;
+$('manageConfirm').onclick=()=>{if(editWallet!==selected||!healthy||managing)return;const action=editAction,value=$('manageValue').value;closeEdit();manage(action,value)};
+$('renameContact').onclick=()=>{const c=state.contacts.find(c=>c.wallet===selected);if(c)edit('rename',c.alias,'Enter a new local alias.');};
+$('copyContact').onclick=async()=>{const wallet=selected;if(!wallet)return;try{await navigator.clipboard.writeText(wallet);$('manageResult').textContent='Wallet copied.'}catch(e){edit('copy',wallet,'Select and copy the wallet address.');}};
+function closeRetired(){retiredGeneration++;retiredWallet='';$('retiredPanel').hidden=true;$('retiredSelect').replaceChildren();$('retiredContent').replaceChildren();}
+$('closeRetired').onclick=closeRetired;
+$('viewRetired').onclick=()=>{
+ const c=state.contacts.find(x=>x.wallet===selected);if(!healthy||managing||!c?.retired_peers?.length)return;
+ closeRetired();retiredWallet=c.wallet;
+ for(const peer of c.retired_peers){const o=document.createElement('option');o.value=peer;o.textContent=peer;$('retiredSelect').append(o);}
+ $('retiredPanel').hidden=false;$('loadRetired').disabled=false;
+};
+$('retiredSelect').onchange=()=>{retiredGeneration++;$('retiredContent').replaceChildren();$('loadRetired').disabled=false;};
+$('loadRetired').onclick=async()=>{
+ const wallet=retiredWallet,peer=$('retiredSelect').value,g=++retiredGeneration;
+ if(!wallet||wallet!==selected||!healthy||!peer||$('retiredPanel').hidden)return;
+ const out=$('retiredContent');out.textContent='Reading encrypted archive…';$('loadRetired').disabled=true;
+ const current=()=>g===retiredGeneration&&wallet===selected&&wallet===retiredWallet&&!$('retiredPanel').hidden;
+ try{
+  const r=await fetch('/contacts/rotation/archive',{method:'POST',headers,body:JSON.stringify({wallet,peer_id:peer})});if(!r.ok)throw Error(await r.text());
+  const v=await r.json();if(!current())return;if(v.wallet!==wallet||v.peer_id!==peer)throw Error('Archive identity mismatch');
+  const rows=[...(v.messages||[]),...(v.outbox||[]).map(m=>({...m,direction:'out'}))].sort((a,b)=>new Date(a.time)-new Date(b.time));
+  out.replaceChildren();const title=document.createElement('p');title.textContent='Retired peer: '+peer+' | '+rows.length+' retained records';out.append(title);
+  for(const m of rows){const el=document.createElement('p');el.textContent=(m.direction==='out'?'Sent / queued: ':'Received: ')+m.text+'\n'+new Date(m.time).toLocaleString()+(m.status?' · old device status: '+m.status:'');out.append(el);}
+ }catch(e){if(current())out.textContent=e.message;}finally{if(current())$('loadRetired').disabled=false;}
+};
+$('refreshContact').onclick=()=>manage('refresh');
+let rotationFeedback={wallet:'',text:''};
+let ownPublicationBusy=false;
+const ownPublicationLabels={checking:'Checking directory…',published:'Current identity verified in directory.',manual_required:'Manual publication or identity renewal required. Check the selected wallet and device before publishing.',device_conflict:'Another device is registered for this wallet. Review before manually publishing this device.',local_expired:'Local certificate expired. Renew using the wallet.',verification_failed:'Directory certificate could not be verified. No automatic update.',directory_unavailable:'Directory unavailable. Automatic check will retry.',update_rejected:'Conditional update rejected. No unconditional retry.',verification_pending:'Publication not yet confirmed. Automatic check will retry.',disabled:'Automatic publication is off.'};
+function renderOwnPublication(){
+ const known=healthy&&typeof state.auto_own_publication==='boolean';
+ const enabled=state.auto_own_publication===true;
+ const status=Object.prototype.hasOwnProperty.call(ownPublicationLabels,state.own_publication_status)?ownPublicationLabels[state.own_publication_status]:'Status unavailable.';
+ $('ownPublicationStatus').textContent=known?(enabled?'Automatic identity publication: ON — '+status:'Automatic identity publication: OFF. Existing public registration is unchanged.'):'Publication preference unavailable.';
+ $('ownPublicationToggle').textContent=enabled?'Turn OFF automatic publication':'Turn ON automatic publication';
+ $('ownPublicationToggle').disabled=!known||ownPublicationBusy||(!enabled&&(state.expired||!state.directory));
+}
+$('ownPublicationToggle').onclick=async()=>{
+ if(ownPublicationBusy||!healthy||typeof state.auto_own_publication!=='boolean')return;
+ const enabled=!state.auto_own_publication;
+ if(enabled&&(state.expired||!state.directory))return;
+ if(enabled&&!confirm('Allow automatic publication of renewed signed identity certificates for this wallet and device to the configured public directory? Your wallet address and device identity are publicly discoverable. This does not publish a new device automatically, create a new signature, or share your seed or password. You can turn this off at any time. Enable?'))return;
+ ownPublicationBusy=true;renderOwnPublication();$('ownPublicationResult').textContent='Saving preference…';
+ try{
+  const r=await fetch('/directory/auto-publication-policy',{method:'POST',headers,body:JSON.stringify({enabled,consent:enabled?'publish-renewals-for-this-device-v1':''})});
+  if(!r.ok)throw Error(await r.text());
+  await refresh();
+  $('ownPublicationResult').textContent=healthy&&state.auto_own_publication===enabled?(enabled?'Preference saved. Directory checks will run automatically. First registration or replacement still requires Publish my wallet.':'Automatic publication disabled. Existing public registration is unchanged.'):'Response received; current preference could not be confirmed.';
+ }catch(e){$('ownPublicationResult').textContent='Could not confirm preference: '+e.message;await refresh();}
+ finally{ownPublicationBusy=false;renderOwnPublication();}
+};
+
+let rotationPolicyBusy=false;
+function renderRotationPolicy(){
+ const known=healthy&&typeof state.auto_device_rotation==='boolean';
+ const enabled=state.auto_device_rotation===true;
+ $('autoRotationStatus').textContent=known?(enabled?'Automatic device approval: ON':'Automatic device approval: OFF — ask before accepting'):'Preference unavailable';
+ $('autoRotationToggle').textContent=enabled?'Turn OFF automatic approval':'Turn ON automatic approval';
+ $('autoRotationToggle').disabled=!known||rotationPolicyBusy||(!enabled&&(state.expired||!state.directory));
+}
+$('autoRotationToggle').onclick=async()=>{
+ if(rotationPolicyBusy||!healthy||typeof state.auto_device_rotation!=='boolean')return;
+ const enabled=!state.auto_device_rotation;
+ if(enabled&&(state.expired||!state.directory))return;
+ if(enabled&&!confirm('Enable automatic device approval for active contacts on this local wallet and device? New device certificates signed by their wallet will be accepted without asking. A stolen wallet seed can authorize a device. Previous history and pending messages remain archived. Enable?'))return;
+ rotationPolicyBusy=true;renderRotationPolicy();$('autoRotationResult').textContent='Saving preference…';
+ try{
+  const r=await fetch('/contacts/rotation/policy',{method:'POST',headers,body:JSON.stringify({enabled,consent:enabled?'accept-wallet-signed-device-changes-v1':''})});
+  if(!r.ok)throw Error(await r.text());
+  await refresh();
+  $('autoRotationResult').textContent=healthy&&state.auto_device_rotation===enabled?'Preference saved.':'Saved response received; current state could not be confirmed.';
+ }catch(e){$('autoRotationResult').textContent='Could not confirm preference: '+e.message;await refresh();}
+ finally{rotationPolicyBusy=false;renderRotationPolicy();}
+};
+
+function renderDeviceNotice(c){
+ if(c&&rotationFeedback.wallet&&rotationFeedback.wallet!==c.wallet)rotationFeedback={wallet:'',text:''};
+ const pending=!!(healthy&&c&&c.status!=='removed'&&c.device_change_detected===true);
+ const automaticNotice=healthy&&c&&c.status!=='removed'&&c.auto_device_changed===true?'New device accepted automatically. Previous history and pending messages are retained in Previous devices.':'';
+ const feedback=healthy&&c&&rotationFeedback.wallet===c.wallet&&rotationFeedback.text?rotationFeedback.text:automaticNotice;
+ $('deviceChangeNotice').hidden=!pending&&!feedback;
+ $('deviceChangeText').hidden=!pending;
+ $('deviceChangeReview').hidden=!pending;
+ $('deviceChangeReview').disabled=!pending||$('rotateContact').disabled;
+ if($('deviceChangeResult').textContent!==feedback)$('deviceChangeResult').textContent=feedback;
+}
+function setRotationFeedback(wallet,text){
+ rotationFeedback={wallet,text};
+ if(selected===wallet){$('manageResult').textContent=text;renderDeviceNotice((state.contacts||[]).find(x=>x.wallet===wallet));}
+}
+async function reviewDeviceChange(){
+ if(managing||busy||!healthy||!selected)return;
+ const wallet=selected,c=state.contacts.find(x=>x.wallet===wallet);if(!c||!c.peer_id||c.status==='removed')return;
+ managing=true;render();setRotationFeedback(wallet,'Checking signed device certificate…');
+ try{
+  const r=await fetch('/contacts/rotation/preview',{method:'POST',headers,body:JSON.stringify({wallet})});if(!r.ok)throw Error(await r.text());
+  const v=await r.json();if(v.wallet!==wallet||v.old_peer!==c.peer_id||!v.new_peer||!v.old_digest||!v.new_digest||selected!==wallet)throw Error('Contact changed; review again.');
+  const approved=confirm('Verified wallet: '+v.wallet+'\n\nPrevious peer: '+v.old_peer+'\n\nNew peer: '+v.new_peer+'\n\nThe wallet signature is valid. Confirm only if your contact really changed devices. Old history and pending messages stay archived under the previous peer; they will NOT be sent to the new peer. The old device is not globally revoked.\n\nApprove this exact device change?');
+  if(!approved){setRotationFeedback(wallet,'Device change cancelled. Previous identity retained.');return;}
+  if(selected!==wallet)throw Error('Contact changed; review again.');
+  const q=await fetch('/contacts/rotation/confirm',{method:'POST',headers,body:JSON.stringify({wallet,old_digest:v.old_digest,new_digest:v.new_digest})});if(!q.ok)throw Error(await q.text());
+  setRotationFeedback(wallet,'New device accepted. Previous history and pending messages are retained in Previous devices.');await refresh();
+ }catch(e){setRotationFeedback(wallet,e.message)}finally{managing=false;render()}
+}
+$('rotateContact').onclick=reviewDeviceChange;
+$('deviceChangeReview').onclick=reviewDeviceChange;
+$('reconnectContact').onclick=()=>manage('reconnect');
+$('archiveContact').onclick=()=>manage('archive');
+$('restoreContact').onclick=()=>manage('restore');
+$('removeContact').onclick=()=>{edit('remove','','Confirm removal to stop communication. History and identity are retained; restore from Removed contacts.')};
+$('lookup').onsubmit=async e=>{e.preventDefault();const b=$('lookupButton'),out=$('lookupResult'),wallet=$('walletLookup').value.trim();b.disabled=true;out.textContent='Looking up and verifying…';try{const r=await fetch('/directory/add',{method:'POST',headers,body:JSON.stringify({wallet,alias:$('lookupAlias').value})});if(!r.ok)throw Error(await r.text());$('contactFilter').value='';selected=wallet;out.textContent='Verified contact added';$('lookup').reset();$('lookupPanel').open=false;await refresh()}catch(e){out.textContent=e.message}finally{b.disabled=false}};
+$('publish').onclick=async()=>{if(!confirm('Publish this device\'s signed wallet-to-device mapping to the public directory? If another device is registered for this wallet, publishing a newer certificate may replace it. Contacts may need to approve the change. Continue?'))return;const b=$('publish'),out=$('publishResult');b.disabled=true;out.textContent='Publishing…';try{const r=await fetch('/directory/publish',{method:'POST',headers});if(!r.ok)throw Error(await r.text());out.textContent='Wallet published successfully'}catch(e){out.textContent=e.message}finally{b.disabled=false}};
+
+$('add').onsubmit=async e=>{e.preventDefault();$('addError').textContent='';$('addButton').disabled=true;try{const raw=$('cert').value;JSON.parse(raw);const r=await fetch('/contacts',{method:'POST',headers,body:'{"alias":'+JSON.stringify($('alias').value)+',"certificate":'+raw+'}'});if(!r.ok)throw Error(await r.text());$('alias').value='';$('cert').value='';$('importPanel').open=false;await refresh()}catch(e){$('addError').textContent=e.message}finally{$('addButton').disabled=false}};
+$('sendForm').onsubmit=async e=>{e.preventDefault();const wallet=selected,text=$('message').value;const c=state.contacts.find(c=>c.wallet===wallet);if(!healthy||busy||managing||!text.trim()||!c||!c.peer_id||c.status||c.expired||state.expired)return;const key=wallet+'/'+c.peer_id;if(key!==draftKey)return;busy=true;render();$('error').textContent='';try{const r=await fetch('/send',{method:'POST',headers,body:JSON.stringify({wallet,peer_id:c.peer_id,text})});if(!r.ok)throw Error(await r.text());if(drafts.get(key)===text)drafts.delete(key);if(draftKey===key&&$('message').value===text)$('message').value='';await refresh()}catch(e){$('error').textContent=e.message}finally{busy=false;render()}};
+$('clearHistory').onclick=async()=>{const wallet=selected,c=state.contacts.find(x=>x.wallet===wallet);if(!wallet||!c?.peer_id||managing||!confirm('Clear this local conversation on this device? Other devices and backups are unaffected. This is not secure erasure.'))return;try{const r=await fetch('/history/clear',{method:'POST',headers,body:JSON.stringify({wallet,peer_id:c.peer_id})});if(!r.ok)throw Error(await r.text());await refresh()}catch(e){$('error').textContent=e.message}};
+(async function poll(){await refresh();setTimeout(poll,1000)})();
+</script></body></html>
