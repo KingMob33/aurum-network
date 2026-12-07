@@ -34,8 +34,8 @@ import (
 )
 
 const proto = "/aurum/chat/0.6.0"
-const chain = "aurum-testnet-1"
-const genesis = "77ab2040ed97a5c2a9aa0e216dd89ae843f3224b8498197536f7b17928e0e250"
+const chain = "aurum-testnet-2"
+const genesis = "cfc0e1d7630db99a12ea6b6504e541aa0eaf6b51a1213d15685e42e77ca2af45"
 const maxCert = 8192
 
 //go:embed index.html

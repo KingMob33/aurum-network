@@ -1,31 +1,80 @@
 # AURUM Network
 
-## Public Alpha v0.1.0
+**Public Alpha v0.1.0**
 
-**Beyond Internet.**
+One blockchain. One currency. Interoperable wallets
+and encrypted peer-to-peer communications.
 
-**From Chaos, Freedom.**
+## Public Testnet
 
-Founded by KingMob33.
+- Network: aurum-testnet-2
+- Maximum supply: 1,000,000 AUR
+- Precision: 8 decimals
+- Transaction fee burn: 25%
+- Consensus: Proof of Stake
 
-AURUM is an experimental Layer 1 blockchain and peer-to-peer communication ecosystem.
+Testnet rewards are deliberately accelerated.
 
-- Native asset: AUR.
-- Supply cap: 1,000,000 AUR.
-- Precision: 8 decimals.
-- Transaction fee burn: 25%.
-- Windows wallet and WAN full node.
-- Encrypted peer-to-peer messaging with wallet-linked identities.
-- Directory, relay and explorer services.
+## Download
 
-Current network: aurum-testnet-1. Testing only. No real monetary value.
+[Official Public Alpha release](https://github.com/KingMob33/aurum-network/releases/tag/v0.1.0)
 
-Android, LoRa, Ghost and AI are future release targets.
+| Platform | Status |
+| --- | --- |
+| Windows x64 | Public Alpha |
+| Android ARM64 | Public Alpha |
+| Linux x64 | Planned |
+| Raspberry Pi ARM64 | Planned |
+| iOS | Planned |
 
-See PUBLIC-ALPHA.md, BUILD.md and THIRD-PARTY.md.
+## Features
+
+- AUR wallets and local transaction signing
+- Send and receive AUR
+- Transaction history
+- Delegation, redelegation and undelegation
+- Staking reward claims
+- Verified wallet identities
+- Encrypted peer-to-peer chat
+- Encrypted local chat history
+
+Windows includes a local blockchain full node.
+Android uses the configured HTTPS API and circuit relay.
+
+## Source and documentation
+
+- [Windows build instructions](BUILD.md)
+- [Windows installation](INSTALL.md)
+- [Android source and build instructions](android/BUILD.md)
+- [Public Testnet 2 configuration](network/testnet-2/)
+- [Release notes and limitations](RELEASE-v0.1.0.md)
+- [Project manifesto](MANIFESTO.md)
+- [Third-party components](THIRD-PARTY.md)
+
+The release assets include corresponding source archives
+and third-party dependency licenses.
+
+## Security notice
+
+Experimental testnet software.
+
+Do not use real funds or recovery phrases associated
+with valuable cryptocurrency holdings.
+
+The initial validators are operated by the same operator.
+Independent external testing remains incomplete.
+This release has not received an independent security audit.
 
 ## License
 
-Original AURUM contributions: Apache-2.0. Copyright 2026 KingMob33. Third-party components retain their respective licenses.
+Apache License 2.0 for AURUM project code.
+Third-party components retain their respective licenses.
 
-Experimental software. Not independently security audited. Not intended for real funds.
+## Roadmap
+
+- Linux x64
+- Raspberry Pi ARM64
+- iOS
+- Resilient off-grid communications
+
+**AURUM Network - Beyond Internet**

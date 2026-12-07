@@ -9,9 +9,9 @@ import (
 func TestTestnetHistoryProfile(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("LOCALAPPDATA", root)
-	t.Setenv("AURUM_CHAT_HISTORY_PROFILE", "testnet-1")
+	t.Setenv("AURUM_CHAT_HISTORY_PROFILE", "testnet-2")
 
-	scope := "aurum-testnet-1-history-test"
+	scope := "aurum-testnet-2-history-test"
 
 	_, closeHistory, err := initWindowsHistory(scope)
 	if err != nil {
@@ -20,7 +20,7 @@ func TestTestnetHistoryProfile(t *testing.T) {
 	defer closeHistory()
 
 	expected := filepath.Join(
-		root, "AurumDesktopTestnet1",
+		root, "AurumDesktopTestnet2",
 		"chat-history-v053", digest(scope),
 	)
 
@@ -29,7 +29,8 @@ func TestTestnetHistoryProfile(t *testing.T) {
 	}
 
 	for _, legacy := range []string{
-		"AurumDesktopWallet",
+		"AurumDesktopTestnet1",
+                "AurumDesktopWallet",
 		"AurumDesktopPublicAlpha",
 		"AurumDesktopPublicAlphaAudit15O",
 	} {

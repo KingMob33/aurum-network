@@ -77,7 +77,7 @@ internal sealed partial class WalletForm {
             button.Click+=delegate{tabs.SelectedTab=page;};nav.Add(button);rail.Controls.Add(button,0,i+1);
         }
         int footer=tabs.TabPages.Count+1;rail.RowStyles.Add(new RowStyle(SizeType.Percent,100));rail.RowStyles.Add(new RowStyle(SizeType.Absolute,58));rail.RowStyles.Add(new RowStyle(SizeType.Absolute,40));rail.RowStyles.Add(new RowStyle(SizeType.Absolute,40));rail.RowStyles.Add(new RowStyle(SizeType.Absolute,24));
-        shellNode=L(UiLang.T("NODE / in verifica"),9,Muted);shellChat=L(UiLang.T("CHAT / in verifica"),9,Muted);rail.Controls.Add(shellNode,0,footer+2);rail.Controls.Add(shellChat,0,footer+3);rail.Controls.Add(L(UiLang.T("TESTNET 1 · solo test"),8,Gold),0,footer+4);var languages=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList,BackColor=PanelBg,ForeColor=Fg,Font=new Font("Segoe UI",11),AccessibleName=UiLang.Pick("Language / Lingua","Language","Language / Idioma"),Margin=new Padding(3,2,3,2)};
+        shellNode=L(UiLang.T("NODE / in verifica"),9,Muted);shellChat=L(UiLang.T("CHAT / in verifica"),9,Muted);rail.Controls.Add(shellNode,0,footer+2);rail.Controls.Add(shellChat,0,footer+3);rail.Controls.Add(L(UiLang.T("TESTNET 2 · solo test"),8,Gold),0,footer+4);var languages=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList,BackColor=PanelBg,ForeColor=Fg,Font=new Font("Segoe UI",11),AccessibleName=UiLang.Pick("Language / Lingua","Language","Language / Idioma"),Margin=new Padding(3,2,3,2)};
         languages.Items.AddRange(new object[]{"English","Italiano","Español"});
         string[] languageIds={"en","it","es"};
         int selectedLanguage=Array.IndexOf(languageIds,UiLang.Current);languages.SelectedIndex=selectedLanguage;
@@ -130,11 +130,60 @@ internal sealed partial class WalletForm {
         finally{dashboardReading=false;}
     }
     private void UpdateShellStatus(){if(shellNode==null||closing||IsDisposed)return;shellNode.Text="FULL NODE\r\n"+liveNode;shellNode.ForeColor=nodeOnline?Color.LightGreen:Gold;}
-    private async Task RefreshChatBadgeAsync(){
-        if(shellChat==null||closing||IsDisposed||chatBadgeReading||(DateTime.UtcNow-chatBadgeAttempt).TotalSeconds<30)return;
-        chatBadgeReading=true;chatBadgeAttempt=DateTime.UtcNow;
-        try{await Task.Run(()=>CheckChatListener());if(!closing&&!IsDisposed){shellChat.Text=UiLang.T("CHAT / motore locale OK\r\n")+DateTime.Now.ToString("HH:mm:ss");shellChat.ForeColor=Color.LightGreen;}}
-        catch{if(!closing&&!IsDisposed){shellChat.Text=UiLang.T("CHAT / non verificato\r\n")+DateTime.Now.ToString("HH:mm:ss");shellChat.ForeColor=Gold;}}
-        finally{chatBadgeReading=false;}
+    private int chatBadgeEpoch;
+
+    private Task RefreshChatBadgeAsync(){
+        return RefreshChatBadgeAsync(false);
+    }
+
+    private async Task RefreshChatBadgeAsync(bool force){
+        if(shellChat==null||closing||IsDisposed)return;
+
+        if(!force&&(chatBadgeReading||
+            (DateTime.UtcNow-chatBadgeAttempt).TotalSeconds<30))
+            return;
+
+        int epoch=++chatBadgeEpoch;
+        chatBadgeReading=true;
+        chatBadgeAttempt=DateTime.UtcNow;
+
+        shellChat.Text=UiLang.T("CHAT / in verifica");
+        shellChat.ForeColor=Gold;
+
+        try{
+            bool online=await Task.Run(()=>{
+                int pid=ChatListenerPid(false);
+                if(pid<=0)return false;
+
+                CheckChatListener();
+                return true;
+            });
+
+            if(closing||IsDisposed||epoch!=chatBadgeEpoch)return;
+
+            shellChat.Text=(online?
+                UiLang.T("CHAT / motore locale OK\r\n"):
+                "CHAT / Offline\r\n")
+                +DateTime.Now.ToString("HH:mm:ss");
+
+            shellChat.ForeColor=online?Color.LightGreen:Muted;
+            shellChat.AccessibleDescription="";
+        }
+        catch(Exception ex){
+            if(!closing&&!IsDisposed&&epoch==chatBadgeEpoch){
+                shellChat.Text=UiLang.Pick(
+                    "CHAT / verifica fallita\r\n",
+                    "CHAT / verification failed\r\n",
+                    "CHAT / verificacion fallida\r\n")
+                    +DateTime.Now.ToString("HH:mm:ss");
+
+                shellChat.ForeColor=Gold;
+                shellChat.AccessibleDescription=ex.Message;
+            }
+        }
+        finally{
+            if(epoch==chatBadgeEpoch)
+                chatBadgeReading=false;
+        }
     }
 }

@@ -1,6 +1,14 @@
 package main
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	secp "github.com/decred/dcrd/dcrec/secp256k1/v4"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
+	"github.com/libp2p/go-libp2p/core/crypto"
+	"github.com/libp2p/go-libp2p/core/peer"
+
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -16,7 +24,77 @@ func TestHistoricalContactIntegration(t *testing.T) {
 	if signer == "" {
 		t.Skip("set AURUM_TEST_HISTORICAL_SIGNER for real signer integration")
 	}
-	if _, err := verifyCertificate([]byte(historicalFixture), signer, true); err == nil { t.Fatal("Devnet certificate accepted") }; t.Log("CROSS-NETWORK REJECTION: PASS"); raw := []byte(`{"identity":{"version":1,"network":"aurum-testnet-1","genesis":"77ab2040ed97a5c2a9aa0e216dd89ae843f3224b8498197536f7b17928e0e250","wallet":"aur1gmke0k98dt2zn8pd2knylz5e49769wxqljvjl5","peer_id":"12D3KooWFhFbbdQYw9jwKRHmNjkn5qmUe2i1z3bDMzYWFXYXTEoA","issued_at":1577836800,"expires_at":1577923200,"nonce":"abababababababababababababababababababababababababababababababab"},"public_key":"Aic+eRTs7xbHL7Fw27igY0TZBRc+lPpb1wyL90JBkdaK","signature":"6JuV6+RNT3G/mMH18neSRRdEOD3rOeAERkveUCaR8Q1lvq2iyGqzcvpcAcgeoRasTaovF333HYWYLRyRgQEWeg=="}`)
+	if _, err := verifyCertificate([]byte(historicalFixture), signer, true); err == nil {
+		t.Fatal("Devnet certificate accepted")
+	}
+	t.Log("CROSS-NETWORK REJECTION: PASS")
+	legacyTN1 := []byte(`{"identity":{"version":1,"network":"aurum-testnet-1","genesis":"77ab2040ed97a5c2a9aa0e216dd89ae843f3224b8498197536f7b17928e0e250","wallet":"aur1gmke0k98dt2zn8pd2knylz5e49769wxqljvjl5","peer_id":"12D3KooWFhFbbdQYw9jwKRHmNjkn5qmUe2i1z3bDMzYWFXYXTEoA","issued_at":1577836800,"expires_at":1577923200,"nonce":"abababababababababababababababababababababababababababababababab"},"public_key":"Aic+eRTs7xbHL7Fw27igY0TZBRc+lPpb1wyL90JBkdaK","signature":"6JuV6+RNT3G/mMH18neSRRdEOD3rOeAERkveUCaR8Q1lvq2iyGqzcvpcAcgeoRasTaovF333HYWYLRyRgQEWeg=="}`)
+
+	if _, err := verifyCertificate(legacyTN1, signer, true); err == nil {
+		t.Fatal("Testnet 1 certificate accepted")
+	}
+
+	t.Log("TESTNET 1 CROSS-NETWORK REJECTION: PASS")
+
+	if chain != "aurum-testnet-2" ||
+		genesis != "cfc0e1d7630db99a12ea6b6504e541aa0eaf6b51a1213d15685e42e77ca2af45" {
+		t.Fatal("Unexpected Testnet 2 configuration")
+	}
+
+	priv, err := secp.GeneratePrivateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer priv.Zero()
+
+	pub := priv.PubKey().SerializeCompressed()
+
+	key, _, err := crypto.GenerateEd25519Key(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pid, err := peer.IDFromPrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	nonce := make([]byte, 32)
+	if _, err := rand.Read(nonce); err != nil {
+		t.Fatal(err)
+	}
+
+	id := rotationTestIdentity{
+		1,
+		chain,
+		genesis,
+		rotationTestWallet(pub),
+		pid.String(),
+		1577836800,
+		1577923200,
+		hex.EncodeToString(nonce),
+	}
+
+	data, err := json.Marshal(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	hash := sha256.Sum256(
+		append([]byte("AURUM-CHAT-IDENTITY-V1\n"), data...),
+	)
+
+	sig := ecdsa.SignCompact(priv, hash[:], true)
+
+	raw, err := json.Marshal(
+		rotationTestCertificate{id, pub, sig[1:]},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Log("SYNTHETIC SIGNED TESTNET 2 CERTIFICATE: GENERATED")
+
 	if _, err := verified(raw, signer); err == nil {
 		t.Fatal("expired accepted by normal verifier")
 	}
@@ -51,7 +129,7 @@ func TestHistoricalContactIntegration(t *testing.T) {
 	if err = a.install(entry, true); err == nil {
 		t.Fatal("expired new contact accepted")
 	}
-	data, err := json.Marshal(entry)
+	data, err = json.Marshal(entry)
 	if err != nil {
 		t.Fatal(err)
 	}

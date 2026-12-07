@@ -11,9 +11,9 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 internal sealed partial class WalletForm {
-    private const string ChatUrl="http://127.0.0.1:18778/";
-    private const string ChatSha="031D9FA002F441B825A5DEF7CD4096A7D13642106108B806D8AB41D98A597D52";
-    private const string ChatHistoryProfile="testnet-1";
+    private const string ChatUrl="http://127.0.0.1:18788/";
+    private const string ChatSha="C680F381F91A1DCE51861D7641FC7DD58DD8611CD570A7A3265A22F087A9B038";
+    private const string ChatHistoryProfile="testnet-2";
     private WebView2 chatView;
     private Label chatStatus;
     private bool chatOpening;
@@ -24,8 +24,8 @@ internal sealed partial class WalletForm {
     private static string ownedChatCertHash="";
     private string chatWalletLock="";
     private static DateTime ownedChatStartUtc;
-    private const string SignerSha="9E34E061C3FEC0EA58D43D3B6C22377188321BEF62FD3FFF57A4AEC9D6874A42";
-    private const string DirectoryCaSha="b7b7d69690f8601388e2c87248501dedb680cfe9e8433670c9868fbbc2d93fd6";
+    private const string SignerSha="48B398AE935F67F8FCC64A3BFCB0CD5ECEDDBF809029832A0878B841C2B208DD";
+    private const string DirectoryCaSha="2a2f8414b80a447ae94c2deae35734a6dd5e87e8053768527155c07deaadd6a9";
     private bool ChatStarting { get { return chatPaymentReading || chatOpening || (chatStartup!=null && !chatStartup.IsCompleted); } }
     private static string ChatArg(string path) {
         if(path.IndexOf('"')>=0 || path.EndsWith("\\") || path.EndsWith("/"))throw new Exception(UiLang.T("Percorso chat non valido."));
@@ -39,9 +39,9 @@ internal sealed partial class WalletForm {
 
         switch(name) {
             case "AURUM_RELAY_MULTIADDR":
-                return "/ip4/144.24.241.73/tcp/18095/p2p/12D3KooWHVwGWHcc8XFjvpESA9zmQ6j1m3JCbPJSqgdUawSKwCNt";
+                return "/ip4/144.24.241.73/tcp/18105/p2p/12D3KooWSq2PP5u4X9nhkkFbptsfTmR2pp1Z3qDSYduUjNW2djZn";
             case "AURUM_DIRECTORY_ORIGIN":
-                return "https://144.24.241.73:18098";
+                return "https://144.24.241.73:18108";
             default:
                 throw new Exception("Unknown chat setting: "+name);
         }
@@ -74,8 +74,8 @@ internal sealed partial class WalletForm {
                 throw new Exception("Chat identity mismatch.");
             return pid;
         }
-        if(PortUsed(18778))throw new Exception(UiLang.T("Porta Chat occupata durante il controllo."));
-        string args="-key "+ChatArg(key)+" -identity "+ChatArg(identity)+" -signer "+ChatArg(signer)+" -contacts "+ChatArg(contacts)+" -web 127.0.0.1:18778 -relay "+ChatArg(RequiredChatSetting("AURUM_RELAY_MULTIADDR"))+" -directory "+ChatArg(ConfiguredDirectoryOrigin())+" -directory-ca "+ChatArg(ca)+" -auto-refresh-contacts";
+        if(PortUsed(18788))throw new Exception(UiLang.T("Porta Chat occupata durante il controllo."));
+        string args="-key "+ChatArg(key)+" -identity "+ChatArg(identity)+" -signer "+ChatArg(signer)+" -contacts "+ChatArg(contacts)+" -web 127.0.0.1:18788 -relay "+ChatArg(RequiredChatSetting("AURUM_RELAY_MULTIADDR"))+" -directory "+ChatArg(ConfiguredDirectoryOrigin())+" -directory-ca "+ChatArg(ca)+" -auto-refresh-contacts";
         var startInfo=new ProcessStartInfo(exe,args) {
             WorkingDirectory=dir,
             UseShellExecute=false,
@@ -133,7 +133,7 @@ internal sealed partial class WalletForm {
             for(int i=0;i<count;i++) {
                 int off=4+i*24;
                 int port=(ushort)IPAddress.NetworkToHostOrder((short)Marshal.ReadInt32(ptr,off+8));
-                if(port!=18778)continue;
+                if(port!=18788)continue;
                 byte[] ip=BitConverter.GetBytes(Marshal.ReadInt32(ptr,off+4));
                 if(ip[0]!=127 || ip[1]!=0 || ip[2]!=0 || ip[3]!=1 || found!=0)
                     throw new Exception(UiLang.T("Listener chat inatteso o multiplo."));
@@ -159,7 +159,7 @@ internal sealed partial class WalletForm {
     }
     private static bool ChatOrigin(string value) {
         Uri u;
-        return Uri.TryCreate(value,UriKind.Absolute,out u)&&u.Scheme=="http"&&u.Host=="127.0.0.1"&&u.Port==18778&&String.IsNullOrEmpty(u.UserInfo);
+        return Uri.TryCreate(value,UriKind.Absolute,out u)&&u.Scheme=="http"&&u.Host=="127.0.0.1"&&u.Port==18788&&String.IsNullOrEmpty(u.UserInfo);
     }
     private void BuildChatTab(TabPage tab) {
         var panel=new TableLayoutPanel { Dock=DockStyle.Fill, BackColor=PanelBg, ColumnCount=1, RowCount=6, Padding=new Padding(8) };
@@ -197,7 +197,7 @@ internal sealed partial class WalletForm {
                 await EnsureChatReadyAsync();
                 if(closing)return;
                 if(chatView.CoreWebView2==null) {
-                    string data=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AurumDesktopTestnet1","chat-webview-v053");
+                    string data=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AurumDesktopTestnet2","chat-webview-v053");
                     var env=await CoreWebView2Environment.CreateAsync(null,data);
                     if(closing)return;
                     await chatView.EnsureCoreWebView2Async(env);
@@ -231,6 +231,7 @@ internal sealed partial class WalletForm {
                     };
                 }
                 await Task.Run(()=>CheckChatListener());
+                await RefreshChatBadgeAsync(true);
                 if(closing)return;
                 chatView.Visible=true; chatView.CoreWebView2.Navigate(ChatUrl);
             } catch(Exception ex) {if(!closing){chatStatus.Text=UiLang.T("Chat non disponibile: ")+ex.Message; chatView.Visible=false;}}

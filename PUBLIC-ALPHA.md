@@ -1,30 +1,50 @@
-# Public Alpha v0.1.0
+# AURUM Network - Public Alpha v0.1.0
 
-## Scope
+Experimental public release for aurum-testnet-2.
 
-Windows desktop wallet, blockchain, full node, identity, chat, relay, directory and explorer source code.
+## Available platforms
 
-## Internal validation
+- Windows x64: desktop wallet, local full node, staking and chat.
+- Android ARM64: mobile wallet, local transaction signing,
+  staking and chat.
 
-- Distributed Testnet consensus and transaction fee burning verified.
-- Windows wallet creation and recovery tested.
-- Windows full node synchronization over WAN tested.
-- Bidirectional Windows and Android diagnostic messaging tested.
-- Six Go components rebuilt successfully.
-- Directory regression tests: 11 passed.
-- Final Windows package: 13 files and six compiled integrity pins verified.
-- Final Windows graphical startup and relay connection verified.
-- Automated secret and dependency vulnerability scans completed.
+## Tested functionality
 
-## Limitations
+- Wallet creation and AUR transfers.
+- Delegate, redelegate, undelegate and reward claims.
+- Transaction history.
+- Wallet identity publication and encrypted chat.
+- Android-to-Windows messaging over mobile internet.
+- Android chat history persistence and automatic reconnection.
 
-This is an internal engineering audit, not an independent security certification.
-The final startup check does not constitute a new full end-to-end test of every rebuilt component.
-The network is operated by a single operator with limited gateway and relay redundancy.
-Chat licensing is not enforced in the current Testnet implementation.
-One dependency advisory remains, with no affected symbols identified by the binary scanner.
-Explorer configuration was syntax checked; its modified runtime configuration requires further validation.
-Independent reproducibility, extended stability testing and production economic validation remain outstanding.
-Android APK distribution, offline radio, advanced anonymity and AI are outside this release.
-Messaging is off-chain. Transport encryption does not eliminate metadata exposure.
-No mainnet or real funds.
+## Known limitations
+
+- Testnet AUR has no promised monetary value.
+- Testnet rewards and halvings are deliberately accelerated.
+- Initial validators are operated by the same operator.
+- Relay, directory and mobile API infrastructure remain centralized.
+- Mobile clients trust the configured HTTPS API for chain data.
+- Android chat reconnection can be delayed.
+- Closed-app/background delivery is not guaranteed.
+- Windows packages are not Authenticode signed.
+- The external Android SDK fixture test was skipped.
+- Independent external testing and security review are incomplete.
+- This release has not received an independent security audit.
+
+Use test wallets only. Never enter a recovery phrase holding real funds.
+
+## Downloads
+
+Use the official GitHub release assets and verify their SHA256 hashes.
+
+The Android APK is signed with the AURUM release certificate.
+Certificate SHA256:
+
+7a86b2217b2ab764096ee528a1c2b2215b82514019f4b5a0a8b4347b21dda7d8
+
+Windows and Android source archives and third-party licenses
+accompany the release.
+
+## Next platforms
+
+Linux x64, Raspberry Pi ARM64 and iOS.

@@ -1,0 +1,13 @@
+{
+  "chain": "aurum-testnet-2",
+  "genesis_sha256": "cfc0e1d7630db99a12ea6b6504e541aa0eaf6b51a1213d15685e42e77ca2af45",
+  "api": "https://144.24.241.73:18118",
+  "api_node_id": "f234bbffe4b3eeb6b5d4b97d974877301357b82b",
+  "directory": "https://144.24.241.73:18108",
+  "directory_ca_sha256": "2a2f8414b80a447ae94c2deae35734a6dd5e87e8053768527155c07deaadd6a9",
+  "relay": "/ip4/144.24.241.73/tcp/18105/p2p/12D3KooWSq2PP5u4X9nhkkFbptsfTmR2pp1Z3qDSYduUjNW2djZn",
+  "go_linker_flags": [
+    "-X=aurum.local/chat-p2p.relayAddress=/ip4/144.24.241.73/tcp/18105/p2p/12D3KooWSq2PP5u4X9nhkkFbptsfTmR2pp1Z3qDSYduUjNW2djZn",
+    "-X=aurum.local/chat-p2p.directoryOrigin=https://144.24.241.73:18108"
+  ]
+}

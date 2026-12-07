@@ -13,7 +13,7 @@ internal sealed partial class WalletForm {
         Path.Combine(
             Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData),
-            "AurumDesktopTestnet1");
+            "AurumDesktopTestnet2");
 
     private static readonly string PublicAlphaKeyringHome =
         Path.Combine(PublicAlphaData,"wallet-home");
@@ -95,7 +95,7 @@ internal sealed partial class WalletForm {
                 throw new Exception(
                     "Chat identity already configured. No overwrite.");
 
-            if(PortUsed(18778))
+            if(PortUsed(18788))
                 throw new Exception(
                     "Existing Chat listener. Activation blocked.");
 
@@ -168,7 +168,7 @@ internal sealed partial class WalletForm {
                Address()!=wallet||Alias()!=name)
                 throw new Exception("Identity validation failed.");
 
-            if(File.Exists(cfg)||PortUsed(18778))
+            if(File.Exists(cfg)||PortUsed(18788))
                 throw new Exception("Chat configuration changed.");
 
             string temp=cfg+"."+Guid.NewGuid().ToString("N")+".tmp";

@@ -78,8 +78,8 @@ func initWindowsHistory(scope string) (*History, func(), error) {
 	var storage string
 
 	switch profile {
-	case "testnet-1":
-		storage = "AurumDesktopTestnet1"
+	case "testnet-2":
+		storage = "AurumDesktopTestnet2"
 	case "", "public-alpha":
 		storage = "AurumDesktopPublicAlpha"
 	case "audit-15o":

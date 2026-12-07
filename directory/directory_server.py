@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """AURUM devnet pilot: opt-in, one signed certificate per allowlisted wallet."""
 import argparse, hashlib, http.server, json, os, pathlib, re, ssl, subprocess, tempfile, time, threading
-CHAIN='aurum-testnet-1'
-GENESIS='77ab2040ed97a5c2a9aa0e216dd89ae843f3224b8498197536f7b17928e0e250'
+CHAIN='aurum-testnet-2'
+GENESIS='cfc0e1d7630db99a12ea6b6504e541aa0eaf6b51a1213d15685e42e77ca2af45'
 WALLET=re.compile(r'aur1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{38}\Z')
 LIMIT=8192
 

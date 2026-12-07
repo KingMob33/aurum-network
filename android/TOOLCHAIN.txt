@@ -1,0 +1,10 @@
+Go: 1.27.4
+Gomobile: v0.0.0-20261117202452-47699113848a
+Java: 21
+Gradle: 8.13
+Android SDK: 36
+Android NDK: 28.2.13676358
+Android minimum API: 26
+Android architecture: arm64-v8a
+ZXing: 3.5.3
+Network: aurum-testnet-2

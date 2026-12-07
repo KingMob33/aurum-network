@@ -20,7 +20,7 @@ internal static class Program {
         int pid;
         if(args.Length==2 && args[0]=="--signal-owned-node" && Int32.TryParse(args[1],out pid)) return NodeConsole.Signal(pid);
         bool first;
-        using(var mutex=new System.Threading.Mutex(true,"Local\\AurumDesktopTestnet1V01",out first)) {
+        using(var mutex=new System.Threading.Mutex(true,"Local\\AurumDesktopTestnet2V01",out first)) {
             if(!first) { MessageBox.Show(UiLang.T("Un wallet AURUM e' gia aperto.")); return 1; }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -32,10 +32,10 @@ internal static class Program {
 
 internal sealed partial class WalletForm : Form {
     private static readonly Color Bg = Color.FromArgb(18,20,24), PanelBg = Color.FromArgb(29,32,38), Gold = Color.FromArgb(220,188,113), Fg = Color.FromArgb(235,235,237), Muted = Color.FromArgb(164,171,181);
-    private const string Chain = "aurum-testnet-1", Rpc = "tcp://127.0.0.1:34657", Http = "http://127.0.0.1:34657";
+    private const string Chain = "aurum-testnet-2", Rpc = "tcp://127.0.0.1:45657", Http = "http://127.0.0.1:45657";
     private const decimal AurScale = 100000000m, Fee = 10000m;
-    private readonly string cli = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aurumd-testnet1-windows-amd64.exe");
-    private readonly string profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AurumDesktopTestnet1", "profile.json");
+    private readonly string cli = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "aurumd-testnet2-windows-amd64.exe");
+    private readonly string profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AurumDesktopTestnet2", "profile.json");
     private readonly TextBox alias = new TextBox(), address = new TextBox(), destination = new TextBox(), amount = new TextBox(), hash = new TextBox();
     private readonly Label balance = new Label(), status = new Label();
     private Label balanceCaption;
@@ -49,12 +49,12 @@ internal sealed partial class WalletForm : Form {
     private bool busy;
     private string NodeId="";
     private string nodeMoniker="AW-WAN";
-    private const string GenesisSha="77ab2040ed97a5c2a9aa0e216dd89ae843f3224b8498197536f7b17928e0e250";
-    private readonly string nodeHome=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AurumDesktopTestnet1","wan-node-public-v05");
+    private const string GenesisSha="cfc0e1d7630db99a12ea6b6504e541aa0eaf6b51a1213d15685e42e77ca2af45";
+    private readonly string nodeHome=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AurumDesktopTestnet2","wan-node-public-v05");
     // Paperotta: restricted testnet pilot. The public gateway identity remains pinned.
     private const string PublicGatewayHost="aurum-rpc.duckdns.org";
-    private const string PublicGatewayPeerId="6d9cb6071f03c8425b12aa6372fea0528e82dd8e";
-    private const int PublicGatewayPort=33656;
+    private const string PublicGatewayPeerId="2802adaacb4b95d852f0304b8d2449885d61765d";
+    private const int PublicGatewayPort=44656;
     private static readonly string PublicPeer=PublicGatewayPeerId+"@"+PublicGatewayHost+":"+PublicGatewayPort.ToString(CultureInfo.InvariantCulture);
 
     private static bool IsPublicIPv4(IPAddress ip) {
@@ -104,7 +104,7 @@ internal sealed partial class WalletForm : Form {
     private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 8000000 };
 
     public WalletForm() {
-        Text = "AURUM Desktop v0.6.7 Identity Renewal Preview | Testnet 1"; ClientSize = new Size(1180,780); MinimumSize = new Size(1060,760);
+        Text = "AURUM Desktop v0.6.7 Identity Renewal Preview | Testnet 2"; ClientSize = new Size(1180,780); MinimumSize = new Size(1060,760);
         StartPosition = FormStartPosition.CenterScreen; BackColor=Bg; ForeColor=Fg; Font=new Font("Segoe UI",10); AutoScaleMode=AutoScaleMode.Dpi;
         var root = new TableLayoutPanel { Dock=DockStyle.Fill, BackColor=Bg, Padding=new Padding(16,12,16,10), ColumnCount=1, RowCount=5 };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute,60)); root.RowStyles.Add(new RowStyle(SizeType.Absolute,94)); root.RowStyles.Add(new RowStyle(SizeType.Absolute,95)); root.RowStyles.Add(new RowStyle(SizeType.Percent,100)); root.RowStyles.Add(new RowStyle(SizeType.Absolute,32)); root.Margin=new Padding(0);
@@ -112,7 +112,7 @@ internal sealed partial class WalletForm : Form {
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         header.RowStyles.Add(new RowStyle(SizeType.Percent,58)); header.RowStyles.Add(new RowStyle(SizeType.Percent,42));
         shellHeading=L(UiLang.T("DASHBOARD"),19,Gold); header.Controls.Add(shellHeading,0,0);
-        header.Controls.Add(L(UiLang.T("v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 1 — monete senza valore reale"),10,Muted),0,1);
+        header.Controls.Add(L(UiLang.T("v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 2 — monete senza valore reale"),10,Muted),0,1);
         root.Controls.Add(header,0,0);
         var prof = new TableLayoutPanel { Dock=DockStyle.Fill, BackColor=PanelBg, Padding=new Padding(12), ColumnCount=4, RowCount=2 };
         prof.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,100)); prof.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); prof.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,150)); prof.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,150));
@@ -159,7 +159,7 @@ internal sealed partial class WalletForm : Form {
         activate.Height=42;
         securityLayout.Controls.Add(activate,0,4);
         walletTab.Controls.Add(securityLayout);
-        BuildNodeTab(nodeTab); BuildDashboard(home,tabs,send,staking,history,chatTab); BuildModernShell(root,tabs); status.Text=UiLang.T("RPC locale 127.0.0.1:34657 • Controllo avvio Full Node WAN..."); status.ForeColor=Muted; status.Dock=DockStyle.Fill; status.TextAlign=ContentAlignment.MiddleLeft; status.AutoEllipsis=true; root.Controls.Add(status,0,4);
+        BuildNodeTab(nodeTab); BuildDashboard(home,tabs,send,staking,history,chatTab); BuildModernShell(root,tabs); status.Text=UiLang.T("RPC locale 127.0.0.1:45657 • Controllo avvio Full Node WAN..."); status.ForeColor=Muted; status.Dock=DockStyle.Fill; status.TextAlign=ContentAlignment.MiddleLeft; status.AutoEllipsis=true; root.Controls.Add(status,0,4);
         address.TextChanged+=delegate { balanceEpoch++; balance.Text="— AUR"; lastAutoAttempt=DateTime.MinValue; balanceNote=UiLang.T("in attesa"); UpdateBalanceCaption(); ResetHistoryAddress(); ResetStakingAddress(); ResetDashboard(); if(chatPaymentHash!=null){chatPaymentHash.Clear();chatPaymentStatus.Text=UiLang.T("Pagamenti TESTNET: scegli un contatto verificato online. Ricevuta locale.");} }; LoadProfile();
         Shown+=async delegate {
             // Start an existing pilot node once on launch; never initialize a new identity automatically.
@@ -180,7 +180,7 @@ internal sealed partial class WalletForm : Form {
                         var existing=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(cli));
                         bool running;
                         try { running=existing.Length>0; } finally { foreach(var p in existing)p.Dispose(); }
-                        if(!running && !PortUsed(34656) && !PortUsed(34657) && !PortUsed(59092))
+                        if(!running && !PortUsed(45656) && !PortUsed(45657) && !PortUsed(59093))
                             await StartNodeAsync(false);
                     } catch(Exception ex) { startupError=UiLang.T("Avvio automatico nodo: ")+ex.Message; }
                 }
@@ -275,16 +275,16 @@ internal sealed partial class WalletForm : Form {
             string id=ReadNodeId(temp); string cfg=Path.Combine(temp,"config","config.toml"), app=Path.Combine(temp,"config","app.toml");
             File.Copy(genesis,Path.Combine(temp,"config","genesis.json"),true);
             SetToml(cfg,"","moniker","\"AW-"+id.Substring(0,8)+"\"");
-            SetToml(cfg,"rpc","laddr","\"tcp://127.0.0.1:34657\"");
+            SetToml(cfg,"rpc","laddr","\"tcp://127.0.0.1:45657\"");
             SetToml(cfg,"rpc","pprof_laddr","\"\"");
             SetToml(cfg,"rpc","unsafe","false");
-            SetToml(cfg,"p2p","laddr","\"tcp://127.0.0.1:34656\"");
+            SetToml(cfg,"p2p","laddr","\"tcp://127.0.0.1:45656\"");
             SetToml(cfg,"p2p","persistent_peers","\""+PublicPeer+"\"");
             SetToml(cfg,"p2p","pex","false");
             SetToml(cfg,"p2p","max_num_inbound_peers","0");
             SetToml(cfg,"p2p","addr_book_strict","false");
             SetToml(app,"","minimum-gas-prices","\"0.01uaur\"");
-            SetToml(app,"grpc","address","\"127.0.0.1:59092\"");
+            SetToml(app,"grpc","address","\"127.0.0.1:59093\"");
             SetToml(app,"api","enable","false");
             VerifySha(Path.Combine(temp,"config","genesis.json"),GenesisSha);
             Directory.Move(temp,nodeHome);
@@ -318,14 +318,14 @@ internal sealed partial class WalletForm : Form {
         nodeOperation=true; UpdateNodeButtons();
         try {
             await Task.Run(()=>RequirePublicGateway());
-            if(PortUsed(34657)) {
+            if(PortUsed(45657)) {
                 if(Directory.Exists(nodeHome)) await Task.Run(()=>{VerifySha(cli,BinarySha);RequireExistingNodeFiles();VerifyPilotNodeConfig();LoadNodeIdentity();});
                 nodeSummary.Text=UiLang.T("RPC gia presente: controllo identita, nessun secondo nodo avviato.");
                 return;
             }
             nodeSummary.Text=UiLang.T("Verifica file e porte...");
             await Task.Run(()=> {
-                if(PortUsed(34656)||PortUsed(34657)||PortUsed(59092))throw new Exception(UiLang.T("Porta P2P, RPC o gRPC occupata. Ferma prima il vecchio nodo."));
+                if(PortUsed(45656)||PortUsed(45657)||PortUsed(59093))throw new Exception(UiLang.T("Porta P2P, RPC o gRPC occupata. Ferma prima il vecchio nodo."));
                 VerifySha(cli,BinarySha);
                 if(new DriveInfo(Path.GetPathRoot(nodeHome)).AvailableFreeSpace<2L*1024*1024*1024)throw new Exception(UiLang.T("Meno di 2 GiB liberi: avvio bloccato."));
                 var existing=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(cli));
@@ -341,11 +341,11 @@ internal sealed partial class WalletForm : Form {
                 using(var sha=SHA256.Create())using(var f=File.OpenRead(Path.Combine(nodeHome,"config","genesis.json"))) if(!String.Equals(BitConverter.ToString(sha.ComputeHash(f)).Replace("-",""),GenesisSha,StringComparison.OrdinalIgnoreCase))throw new Exception(UiLang.T("Genesis hash non corrispondente."));
                 var processes=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(cli));
                 try { if(processes.Length>0)throw new Exception(UiLang.T("Un processo aurumd e' gia presente. Verifica prima di avviare un altro nodo.")); } finally { foreach(var proc in processes)proc.Dispose(); }
-                if(PortUsed(34656)||PortUsed(34657)||PortUsed(59092))throw new Exception(UiLang.T("Porta P2P, RPC o gRPC occupata."));
+                if(PortUsed(45656)||PortUsed(45657)||PortUsed(59093))throw new Exception(UiLang.T("Porta P2P, RPC o gRPC occupata."));
                 if(new DriveInfo(Path.GetPathRoot(nodeHome)).AvailableFreeSpace<2L*1024*1024*1024)throw new Exception(UiLang.T("Meno di 2 GiB liberi: avvio bloccato."));
             });
             if(closing)return;
-            if(PortUsed(34656)||PortUsed(34657)||PortUsed(59092))throw new Exception(UiLang.T("Porta occupata durante il controllo."));
+            if(PortUsed(45656)||PortUsed(45657)||PortUsed(59093))throw new Exception(UiLang.T("Porta occupata durante il controllo."));
             if(ownedNode!=null)ownedNode.Dispose();
             startupError=""; ownedNode=NodeConsole.Start(cli,nodeHome);
             nodeSummary.Text=UiLang.T("Full Node WAN avviato: attesa RPC e sincronizzazione."); status.Text=nodeSummary.Text;
@@ -383,7 +383,7 @@ internal sealed partial class WalletForm : Form {
                         snap.Storage=String.Format(CultureInfo.InvariantCulture,UiLang.T("DB: {0:F1} MiB | Disco libero: {1:F2} GiB"),bytes/1048576d,new DriveInfo(Path.GetPathRoot(nodeHome)).AvailableFreeSpace/1073741824d);
                     } catch { snap.Storage=UiLang.T("Dimensione database non disponibile"); }
                 }
-                try { snap.Blocked=PortUsed(34657); if(!snap.Blocked) { snap.Summary=UiLang.T("RPC non attivo"); return snap; }
+                try { snap.Blocked=PortUsed(45657); if(!snap.Blocked) { snap.Summary=UiLang.T("RPC non attivo"); return snap; }
                     var r=Get("/status"); snap.Responds=true; RequireNodeIdentity(r); var sync=D(r,"sync_info");
                     var net=Get("/net_info"); var peers=S(net,"n_peers");
                     var peerLines=new StringBuilder(); bool publicConnected=false; var gatewayIps=RequirePublicGateway();
@@ -404,7 +404,7 @@ internal sealed partial class WalletForm : Form {
             if(!snapshot.Responds && !String.IsNullOrEmpty(startupError)) snapshot.Details=startupError+"\r\n"+snapshot.Details;
             if(measure) { storageStatus=snapshot.Storage; storageMeasured=DateTime.UtcNow; }
             nodeSummary.Text="Full Node WAN | "+snapshot.Summary; nodeSummary.ForeColor=snapshot.Online?Color.LightGreen:Gold;
-            nodeDetails.Text=snapshot.Details+"\r\nRPC: 127.0.0.1:34657 | P2P WAN ("+PublicGatewayHost+":"+PublicGatewayPort+")\r\n"+(owned?UiLang.T("Processo gestito | RAM: ")+(ram/1048576L)+" MiB":(snapshot.Responds?UiLang.T("Processo esterno: nessun arresto automatico"):UiLang.T("Nessun processo gestito")))+"\r\n"+storageStatus;
+            nodeDetails.Text=snapshot.Details+"\r\nRPC: 127.0.0.1:45657 | P2P WAN ("+PublicGatewayHost+":"+PublicGatewayPort+")\r\n"+(owned?UiLang.T("Processo gestito | RAM: ")+(ram/1048576L)+" MiB":(snapshot.Responds?UiLang.T("Processo esterno: nessun arresto automatico"):UiLang.T("Nessun processo gestito")))+"\r\n"+storageStatus;
             bool wasOnline=nodeOnline;
             nodeOnline=snapshot.Online;
             liveNode=nodeOnline?UiLang.T("Online • blocco ")+snapshot.Height:snapshot.Summary;
@@ -459,7 +459,7 @@ internal sealed partial class WalletForm : Form {
         if(!valid)throw new Exception(UiLang.T("Peer gateway pubblico non connesso o non verificato."));
         return S(sync,"latest_block_height"); }
     private string RunCli(string args) {
-        if(!File.Exists(cli))throw new Exception(UiLang.T("CLI aurumd-testnet1-windows-amd64.exe mancante."));
+        if(!File.Exists(cli))throw new Exception(UiLang.T("CLI aurumd-testnet2-windows-amd64.exe mancante."));
         VerifySha(cli,BinarySha);
         var si=new ProcessStartInfo(cli,args) { WorkingDirectory=Path.GetDirectoryName(cli),UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true };
         using(var p=Process.Start(si)) { var stdout=p.StandardOutput.ReadToEndAsync(); var stderr=p.StandardError.ReadToEndAsync(); if(!p.WaitForExit(18000)) { try{p.Kill();}catch{} throw new Exception(UiLang.T("Timeout CLI (18 s). Controlla Full Node WAN.")); } if(!Task.WaitAll(new Task[]{stdout,stderr},3000))throw new Exception(UiLang.T("Timeout lettura CLI.")); if(p.ExitCode!=0)throw new Exception("CLI: "+(stderr.Result.Trim().Length>0?stderr.Result.Trim():stdout.Result.Trim())); return stdout.Result; }
@@ -709,7 +709,7 @@ internal static class NodeConsole {
     internal static int Signal(int pid) {
         try {
             using(var target=Process.GetProcessById(pid)) {
-                if(target.HasExited||!String.Equals(target.MainModule.FileName,Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"aurumd-testnet1-windows-amd64.exe"),StringComparison.OrdinalIgnoreCase))return 2;
+                if(target.HasExited||!String.Equals(target.MainModule.FileName,Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"aurumd-testnet2-windows-amd64.exe"),StringComparison.OrdinalIgnoreCase))return 2;
                 if(!AttachConsole((uint)pid))return 3;
                 try {
                     if(!SetConsoleCtrlHandler(IntPtr.Zero,true))return 4;

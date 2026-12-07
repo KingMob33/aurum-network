@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 internal sealed partial class WalletForm {
     private static bool IsActiveRenewalCertificate(string path) {
-        string cfg=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AurumDesktopTestnet1","chat-launch-v051.txt");
+        string cfg=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AurumDesktopTestnet2","chat-launch-v051.txt");
         if(!File.Exists(cfg))return false;
         var lines=File.ReadAllLines(cfg);
         return lines.Length==2 && Path.IsPathRooted(lines[0]) && Path.GetFileName(lines[1])==lines[1] &&
@@ -23,7 +23,7 @@ internal sealed partial class WalletForm {
     private static void StopOwnedRenewalChat() {
         int pid=ChatListenerPid(false);
         if(pid<=0) {
-            if(PortUsed(18778))throw new Exception("Unexpected Chat listener.");
+            if(PortUsed(18788))throw new Exception("Unexpected Chat listener.");
             if(ownedChatPid>0) {
                 Process existing=null;
                 try {existing=Process.GetProcessById(ownedChatPid);}catch(ArgumentException){}
@@ -43,7 +43,7 @@ internal sealed partial class WalletForm {
             proc.Kill();
             if(!proc.WaitForExit(10000))throw new Exception("Desktop Chat did not stop.");
         }
-        if(PortUsed(18778))throw new Exception("Chat port still occupied.");
+        if(PortUsed(18788))throw new Exception("Chat port still occupied.");
         ownedChatPid=0;
     }
     private static void RenewalDirectoryRequest(string ca,string wallet,string upload,string output) {
