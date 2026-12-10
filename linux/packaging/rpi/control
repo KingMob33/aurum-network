@@ -1,0 +1,12 @@
+Package: aurum-wallet-testnet2-rpi
+Version: 0.1.0~rpi.alpha1
+Section: net
+Priority: optional
+Architecture: arm64
+Maintainer: AURUM Network
+Depends: libc6 (>= 2.34), libgl1, libx11-6, libwayland-client0, libffi8, libxcursor1, libxrandr2, libxinerama1, libxi6, libxxf86vm1, libxkbcommon0, libwayland-cursor0, libwayland-egl1, libegl1, python3 (>= 3.11), systemd, ca-certificates
+Homepage: https://github.com/KingMob33/aurum-network
+Description: AURUM Raspberry Pi Edition - Testnet 2
+ Native ARM64 desktop wallet and blockchain full node.
+ Includes local signing, staking and peer-to-peer chat.
+ Experimental public alpha. Testnet only. No real funds.

@@ -10,12 +10,32 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
 )
 
 const localBinarySHA = "b914dd8846cb7a28e9b5f105c045603ca77b5505bce1154626134fa82bd3fc2e"
 const localGenesisSHA = "cfc0e1d7630db99a12ea6b6504e541aa0eaf6b51a1213d15685e42e77ca2af45"
+
+// ARM64 integrity pin supplied at build time.
+var localARM64BinarySHA string
+
+func localBinaryForArch(arch string) (string, string, error) {
+	switch arch {
+	case "amd64":
+		return "aurumd-testnet2-linux-amd64", localBinarySHA, nil
+	case "arm64":
+		raw, err := hex.DecodeString(localARM64BinarySHA)
+		if err != nil || len(raw) != sha256.Size ||
+			localARM64BinarySHA != strings.ToLower(localARM64BinarySHA) {
+			return "", "", errors.New("ARM64 integrity pin missing or invalid")
+		}
+		return "aurumd-testnet2-linux-arm64", localARM64BinarySHA, nil
+	default:
+		return "", "", errors.New("Unsupported CPU architecture")
+	}
+}
 
 // Set once before the UI starts, never learned from the RPC itself.
 var localNodeID string
@@ -61,9 +81,13 @@ func readLocalNodeIdentity() (string, error) {
 	if err != nil {
 		return "", errors.New("Home directory unavailable")
 	}
-	bin := filepath.Join(home, "AURUM", "bin", "aurumd-testnet2-linux-amd64")
+	name, expectedSHA, err := localBinaryForArch(runtime.GOARCH)
+	if err != nil {
+		return "", err
+	}
+	bin := filepath.Join(home, "AURUM", "bin", name)
 	root := filepath.Join(home, ".aurum-linux-testnet-2")
-	if err = verifyIdentityFile(bin, localBinarySHA, 512<<20); err != nil {
+	if err = verifyIdentityFile(bin, expectedSHA, 512<<20); err != nil {
 		return "", err
 	}
 	if err = verifyIdentityFile(filepath.Join(root, "config", "genesis.json"), localGenesisSHA, 64<<20); err != nil {

@@ -1,0 +1,13 @@
+[Unit]
+Description=AURUM Testnet 2 Local Full Node
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.aurum-linux-testnet-2
+ExecStart=%h/AURUM/bin/aurumd-testnet2-linux-arm64 start --home %h/.aurum-linux-testnet-2
+Restart=no
+KillSignal=SIGTERM
+TimeoutStopSec=120
+UMask=0077
+NoNewPrivileges=true

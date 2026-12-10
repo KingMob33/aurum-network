@@ -132,7 +132,7 @@ func TestAurumMobileSDKInterop(t *testing.T) {
             doc := &tx.SignDoc{
                 BodyBytes: envelope.BodyBytes,
                 AuthInfoBytes: envelope.AuthInfoBytes,
-                ChainId: "aurum-devnet-4",
+                ChainId: "aurum-testnet-2",
                 AccountNumber: 13,
             }
 
@@ -147,6 +147,8 @@ func TestAurumMobileSDKInterop(t *testing.T) {
             doc.ChainId="aurum-wrong-chain"
             need(!verify(),"Wrong chain signature accepted")
             doc.ChainId="aurum-devnet-4"
+            need(!verify(),"Devnet 4 replay accepted")
+            doc.ChainId="aurum-testnet-2"
 
             doc.AccountNumber=14
             need(!verify(),"Wrong account signature accepted")
@@ -157,7 +159,7 @@ func TestAurumMobileSDKInterop(t *testing.T) {
             if err!=nil { t.Fatal(err) }
             need(!verify(),"Modified transaction accepted")
 
-            t.Log("SDK decode, signature and three negative checks: PASS")
+            t.Log("SDK decode, signature and four negative checks: PASS")
         })
     }
 }

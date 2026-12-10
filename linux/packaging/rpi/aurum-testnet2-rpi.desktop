@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AURUM Wallet - Testnet 2
+Comment=AURUM Raspberry Pi Edition
+Exec=aurum-wallet-testnet2-rpi
+Terminal=false
+Categories=Network;Finance;
+StartupNotify=true

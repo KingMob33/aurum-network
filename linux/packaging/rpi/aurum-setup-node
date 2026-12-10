@@ -1,0 +1,195 @@
+#!/usr/bin/python3
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tomllib
+from pathlib import Path
+
+os.umask(0o077)
+
+parser = argparse.ArgumentParser(
+    description="AURUM Testnet 2 full node setup"
+)
+parser.add_argument(
+    "--prepare-only",
+    action="store_true",
+    help="Prepare files without reloading systemd"
+)
+args = parser.parse_args()
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+require(os.geteuid() != 0,
+        "Run as ordinary user, without sudo.")
+
+lib = Path(__file__).resolve().parent
+home = Path.home().resolve()
+
+node = home / ".aurum-linux-testnet-2"
+binary = home / "AURUM/bin/aurumd-testnet2-linux-arm64"
+unit = home / ".config/systemd/user/aurum-linux-testnet2.service"
+
+daemon = lib / "aurumd-testnet2-linux-arm64"
+genesis = lib / "genesis.json"
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1048576), b""):
+            h.update(block)
+    return h.hexdigest()
+
+require(
+    digest(daemon) ==
+    "6ca579d87be85805e5a4f77083ecee143140649c723d24d9fc6cd5b0ca6003d2",
+    "Daemon integrity check failed."
+)
+
+require(
+    digest(genesis) ==
+    "cfc0e1d7630db99a12ea6b6504e541aa0eaf6b51a1213d15685e42e77ca2af45",
+    "Genesis integrity check failed."
+)
+
+for p in (node, binary, unit):
+    require(
+        not p.exists() and not p.is_symlink(),
+        "REFUSED: existing installation detected."
+    )
+    require(
+        p.parent.resolve() == p.parent,
+        "REFUSED: unexpected symbolic link."
+    )
+
+node.mkdir(mode=0o700)
+
+def run_checked(command):
+    result = subprocess.run(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT
+    )
+    require(
+        result.returncode == 0,
+        "Setup command failed. Existing files preserved."
+    )
+
+run_checked([
+    str(daemon), "init", "AURUM-RPI",
+    "--chain-id", "aurum-testnet-2",
+    "--home", str(node)
+])
+
+config = node / "config"
+
+shutil.copyfile(genesis, config / "genesis.json")
+
+def configure(path, updates):
+    lines = path.read_text().splitlines()
+    section = ""
+    seen = set()
+
+    for i, line in enumerate(lines):
+        match = re.match(r"^\s*\[([^\]]+)\]\s*$", line)
+        if match:
+            section = match.group(1)
+            continue
+
+        match = re.match(r"^\s*([A-Za-z0-9_-]+)\s*=", line)
+        if not match:
+            continue
+
+        key = (section, match.group(1))
+        if key in updates:
+            require(key not in seen,
+                    "Duplicate configuration field.")
+            lines[i] = match.group(1) + " = " + updates[key]
+            seen.add(key)
+
+    require(seen == set(updates),
+            "Configuration fields missing.")
+
+    text = "\n".join(lines) + "\n"
+    tomllib.loads(text)
+    path.write_text(text)
+    path.chmod(0o600)
+
+configure(config / "config.toml", {
+    ("rpc", "laddr"): '"tcp://127.0.0.1:47657"',
+    ("rpc", "unsafe"): "false",
+    ("rpc", "pprof_laddr"): '"localhost:6060"',
+    ("p2p", "laddr"): '"tcp://127.0.0.1:47656"',
+    ("p2p", "external_address"): '""',
+    ("p2p", "seeds"): '""',
+    ("p2p", "persistent_peers"):
+        '"2802adaacb4b95d852f0304b8d2449885d61765d@144.24.241.73:44656"',
+    ("p2p", "pex"): "false"
+})
+
+configure(config / "app.toml", {
+    ("", "minimum-gas-prices"): '"0.01uaur"',
+    ("api", "enable"): "true",
+    ("api", "address"): '"tcp://127.0.0.1:47691"',
+    ("grpc", "enable"): "true",
+    ("grpc", "address"): '"localhost:9090"',
+    ("grpc-web", "enable"): "true"
+})
+
+for name in (
+    "node_key.json",
+    "priv_validator_key.json",
+    "genesis.json"
+):
+    (config / name).chmod(0o600)
+
+run_checked([
+    str(daemon), "genesis", "validate-genesis",
+    "--home", str(node)
+])
+
+require(
+    digest(config / "genesis.json") == digest(genesis),
+    "Installed genesis mismatch."
+)
+
+binary.parent.mkdir(parents=True, exist_ok=True)
+
+with daemon.open("rb") as source:
+    with binary.open("xb") as target:
+        shutil.copyfileobj(source, target)
+
+binary.chmod(0o700)
+
+require(
+    digest(binary) == digest(daemon),
+    "Installed daemon mismatch."
+)
+
+unit.parent.mkdir(parents=True, exist_ok=True)
+
+with unit.open("xb") as target:
+    target.write(
+        (lib / "aurum-linux-testnet2.service").read_bytes()
+    )
+
+unit.chmod(0o600)
+
+if not args.prepare_only:
+    subprocess.run(
+        ["systemctl", "--user", "daemon-reload"],
+        check=True
+    )
+
+print("AURUM FULL NODE SETUP: PASS")
+print("New node identity generated.")
+print("Genesis and daemon verified.")
+print("Local-only RPC and REST configured.")
+print("No automatic node start.")
+print("Open AURUM and select Full Node mode.")
