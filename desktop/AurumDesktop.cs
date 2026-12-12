@@ -88,7 +88,7 @@ internal sealed partial class WalletForm : Form {
             String.Equals(S(peer,"is_outbound"),"True",StringComparison.OrdinalIgnoreCase)&&
             IPAddress.TryParse(S(peer,"remote_ip"),out remote)&&Array.IndexOf(allowedIps,remote)>=0;
     }
-    private const string BinarySha="604F7101ACD158EFC9742A0FF5F448A487F739B986F531B1D996246AB843C43B";
+    private const string BinarySha="3185CE96FFF459A42003A9EBAC848B07390BF247BE1AFA94164AFF78C52F709C";
     private readonly Label nodeSummary=new Label();
     private readonly TextBox nodeDetails=new TextBox();
     private readonly Timer nodeTimer=new Timer();

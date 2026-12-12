@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 internal sealed partial class WalletForm {
-    private const string RenewalSignerSha = "48B398AE935F67F8FCC64A3BFCB0CD5ECEDDBF809029832A0878B841C2B208DD";
+    private const string RenewalSignerSha = "4E59134B8019BAD665FC419FE6146D91270CE922384EAAD73EA0F487794828E7";
     private static string RenewalText(string it,string en,string es) { return UiLang.Pick(it,en,es); }
     private sealed class RenewalCertificate {
         public string Wallet, Peer, Network, Genesis;

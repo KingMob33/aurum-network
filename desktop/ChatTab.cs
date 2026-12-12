@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 internal sealed partial class WalletForm {
     private const string ChatUrl="http://127.0.0.1:18788/";
-    private const string ChatSha="C680F381F91A1DCE51861D7641FC7DD58DD8611CD570A7A3265A22F087A9B038";
+    private const string ChatSha="5FE0FB60DEC77C110AF661B38217DC810FB20809C7DAA036309971C2F739D0F4";
     private const string ChatHistoryProfile="testnet-2";
     private WebView2 chatView;
     private Label chatStatus;
@@ -24,7 +24,7 @@ internal sealed partial class WalletForm {
     private static string ownedChatCertHash="";
     private string chatWalletLock="";
     private static DateTime ownedChatStartUtc;
-    private const string SignerSha="48B398AE935F67F8FCC64A3BFCB0CD5ECEDDBF809029832A0878B841C2B208DD";
+    private const string SignerSha="4E59134B8019BAD665FC419FE6146D91270CE922384EAAD73EA0F487794828E7";
     private const string DirectoryCaSha="2a2f8414b80a447ae94c2deae35734a6dd5e87e8053768527155c07deaadd6a9";
     private bool ChatStarting { get { return chatPaymentReading || chatOpening || (chatStartup!=null && !chatStartup.IsCompleted); } }
     private static string ChatArg(string path) {
