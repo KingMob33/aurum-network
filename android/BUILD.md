@@ -1,4 +1,4 @@
-# AURUM Android - Public Alpha v0.1.0
+# AURUM Android - Public Alpha v0.1.1 candidate
 
 Network: aurum-testnet-2
 Application ID: org.aurum.mobile.testnet2

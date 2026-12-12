@@ -23,7 +23,7 @@ Testnet rewards are deliberately accelerated.
 | --- | --- |
 | Windows x64 | Public Alpha |
 | Android ARM64 | Public Alpha |
-| Linux x64 | Planned |
+| Linux x64 | v0.1.1 candidate tested on Ubuntu 24.04 amd64 (Debian package 0.1.1~alpha2) |
 | Raspberry Pi ARM64 | Planned |
 | iOS | Planned |
 
@@ -72,7 +72,7 @@ Third-party components retain their respective licenses.
 
 ## Roadmap
 
-- Linux x64
+- Publish the Linux x64 Debian package tested on Ubuntu 24.04.
 - Raspberry Pi ARM64
 - iOS
 - Resilient off-grid communications
