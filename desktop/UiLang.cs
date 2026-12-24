@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 // Presentation-only localization. Language is fixed for the process lifetime.
 internal static class UiLang {
-    private static readonly string Config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AurumDesktopTestnet1", "ui-language-v061.txt");
+    private static readonly string Config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AurumDesktopTestnet2", "ui-language-v061.txt");
     internal static readonly string Current = Load();
     private static string Load() {
         try { if(File.Exists(Config)) { var s=File.ReadAllText(Config).Trim(); if(s=="en"||s=="es"||s=="it")return s; } } catch { }
@@ -61,7 +61,7 @@ internal static class UiLang {
         {"AURUM | Password locale", new[]{"AURUM / Local password","AURUM / Contraseña local"}},
         {"AURUM | Recupera wallet", new[]{"AURUM / Recover wallet","AURUM / Recuperar cartera"}},
         {"AURUM | Seleziona wallet", new[]{"AURUM / Select wallet","AURUM / Seleccionar cartera"}},
-        {"AURUM — Ricevi (TESTNET 1)", new[]{"AURUM — Receive (TESTNET 1)","AURUM — Recibir (TESTNET 1)"}},
+        {"AURUM — Ricevi (TESTNET 2)", new[]{"AURUM — Receive (TESTNET 2)","AURUM — Recibir (TESTNET 2)"}},
         {"AURUM — Ricezione confermata", new[]{"AURUM — Receipt confirmed","AURUM — Recepción confirmada"}},
         {"Accettata dal mempool. Verifica on-chain necessaria.", new[]{"Accepted by mempool. On-chain verification required.","Aceptada por mempool. Se requiere verificación on-chain."}},
         {"Accettata dal mempool; verifica on-chain necessaria.", new[]{"Accepted by mempool; on-chain verification required.","Aceptada por mempool; se requiere verificación on-chain."}},
@@ -107,7 +107,7 @@ internal static class UiLang {
         {"CHAT / in verifica", new[]{"CHAT / checking","CHAT / verificando"}},
         {"CHAT / motore locale OK\r\n", new[]{"CHAT / local engine OK\r\n","CHAT / motor local OK\r\n"}},
         {"CHAT / non verificato\r\n", new[]{"CHAT / not verified\r\n","CHAT / no verificado\r\n"}},
-        {"CLI aurumd-testnet1-windows-amd64.exe mancante.", new[]{"Missing CLI aurumd-testnet1-windows-amd64.exe.","CLI aurumd-testnet1-windows-amd64.exe ausente."}},
+        {"CLI aurumd-testnet2-windows-amd64.exe mancante.", new[]{"Missing CLI aurumd-testnet2-windows-amd64.exe.","CLI aurumd-testnet2-windows-amd64.exe ausente."}},
         {"CONFERMATA ON-CHAIN", new[]{"CONFIRMED ON-CHAIN","CONFIRMADA ON-CHAIN"}},
         {"CONSENSO — voting power al blocco ", new[]{"CONSENSUS — voting power at block ","CONSENSO — poder de voto en bloque "}},
         {"Campo RPC mancante: ", new[]{"Missing RPC field: ","Campo RPC ausente: "}},
@@ -144,7 +144,7 @@ internal static class UiLang {
         {"DB: {0:F1} MiB | Disco libero: {1:F2} GiB", new[]{"DB: {0:F1} MiB / Free disk: {1:F2} GiB","BD: {0:F1} MiB / Disco libre: {1:F2} GiB"}},
         {"DELEGATI", new[]{"DELEGATED","DELEGADOS"}},
         {"DELEGHE ATTIVE / NON ATTIVE", new[]{"ACTIVE / INACTIVE DELEGATIONS","DELEGACIONES ACTIVAS / INACTIVAS"}},
-        {"TESTNET 1 · solo test", new[]{"TESTNET 1 · testing only","TESTNET 1 · solo pruebas"}},
+        {"TESTNET 2 · solo test", new[]{"TESTNET 2 · testing only","TESTNET 2 · solo pruebas"}},
         {"DISPONIBILI", new[]{"AVAILABLE","DISPONIBLES"}},
         {"Dashboard", new[]{"Dashboard","Panel principal"}},
         {"Data / ora locale", new[]{"Local date / time","Fecha / hora local"}},
@@ -238,7 +238,7 @@ internal static class UiLang {
         {"Indirizzo non corrispondente. Non finanziare il wallet.", new[]{"Address mismatch. Do not fund the wallet.","La dirección no coincide. No envíes fondos a la cartera."}},
         {"Indirizzo non valido.", new[]{"Invalid address.","Dirección no válida."}},
         {"Indirizzo pubblico copiato.", new[]{"Public address copied.","Dirección pública copiada."}},
-        {"Indirizzo pubblico del profilo corrente. Verifica che sia il tuo wallet. Solo TESTNET 1.", new[]{"Current profile public address. Verify it is your wallet. TESTNET 1 only.","Dirección pública del perfil actual. Comprueba que sea tu cartera. Solo TESTNET 1."}},
+        {"Indirizzo pubblico del profilo corrente. Verifica che sia il tuo wallet. Solo TESTNET 2.", new[]{"Current profile public address. Verify it is your wallet. TESTNET 2 only.","Dirección pública del perfil actual. Comprueba que sea tu cartera. Solo TESTNET 2."}},
         {"Indirizzo verificato dal keyring locale.", new[]{"Address verified by local keyring.","Dirección verificada por el keyring local."}},
         {"Inflazione effettiva", new[]{"Actual inflation","Inflación efectiva"}},
         {"Inizializzazione WAN non completata. Il vecchio nodo non e stato modificato. Cartella di lavoro: ", new[]{"WAN initialization incomplete. Old node unchanged. Working folder: ","Inicialización WAN incompleta. Nodo anterior sin cambios. Carpeta de trabajo: "}},
@@ -343,7 +343,7 @@ internal static class UiLang {
         {"RICOMPENSE (uaur arrotondati per difetto)", new[]{"REWARDS (uaur rounded down)","RECOMPENSAS (uaur redondeados hacia abajo)"}},
         {"RPC gia presente: controllo identita, nessun secondo nodo avviato.", new[]{"RPC already present: checking identity, no second node started.","RPC ya presente: verificando identidad, no se inició otro nodo."}},
         {"RPC locale", new[]{"Local RPC","RPC local"}},
-        {"RPC locale 127.0.0.1:34657 • Controllo avvio Full Node WAN...", new[]{"Local RPC 127.0.0.1:34657 • Checking Full Node WAN startup...","RPC local 127.0.0.1:34657 • Verificando inicio Full Node WAN..."}},
+        {"RPC locale 127.0.0.1:45657 • Controllo avvio Full Node WAN...", new[]{"Local RPC 127.0.0.1:45657 • Checking Full Node WAN startup...","RPC local 127.0.0.1:45657 • Verificando inicio Full Node WAN..."}},
         {"RPC non attivo", new[]{"RPC inactive","RPC inactivo"}},
         {"RPC non corrisponde ad Full Node WAN: operazione annullata.", new[]{"RPC does not match Full Node WAN: operation cancelled.","RPC no coincide con Full Node WAN: operación cancelada."}},
         {"RPC non verificato", new[]{"RPC not verified","RPC no verificado"}},
@@ -471,6 +471,6 @@ internal static class UiLang {
         {"non verificato", new[]{"not verified","no verificado"}},
         {"saldo ", new[]{"balance ","saldo "}},
         {"saldo da aggiornare", new[]{"balance pending refresh","saldo pendiente de actualizar"}},
-        {"v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 1 — monete senza valore reale", new[]{"v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 1 — no real value","v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 1 — monedas sin valor real"}},
+        {"v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 2 — monete senza valore reale", new[]{"v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 2 — no real value","v0.6.7 Identity Renewal Preview  •  Windows  •  TESTNET 2 — monedas sin valor real"}},
     };
 }

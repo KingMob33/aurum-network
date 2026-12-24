@@ -26,10 +26,10 @@ internal sealed partial class WalletForm {
         using(var stream=new MemoryStream(qr.GetGraphic(7)))
         using(var decoded=Image.FromStream(stream))
         using(var bitmap=new Bitmap(decoded))
-        using(var dialog=new Form{Text=UiLang.T("AURUM — Ricevi (TESTNET 1)"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(500,465),MinimumSize=new Size(460,450),BackColor=PanelBg,ForeColor=Fg,ShowInTaskbar=false}) {
+        using(var dialog=new Form{Text=UiLang.T("AURUM — Ricevi (TESTNET 2)"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(500,465),MinimumSize=new Size(460,450),BackColor=PanelBg,ForeColor=Fg,ShowInTaskbar=false}) {
             var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(12),ColumnCount=1,RowCount=4};
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute,46));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,36));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,44));
-            layout.Controls.Add(L(UiLang.T("Indirizzo pubblico del profilo corrente. Verifica che sia il tuo wallet. Solo TESTNET 1."),10,Gold),0,0);
+            layout.Controls.Add(L(UiLang.T("Indirizzo pubblico del profilo corrente. Verifica che sia il tuo wallet. Solo TESTNET 2."),10,Gold),0,0);
             var pic=new PictureBox{Dock=DockStyle.Fill,BackColor=Color.White,SizeMode=PictureBoxSizeMode.CenterImage,Image=bitmap};layout.Controls.Add(pic,0,1);
             var text=new TextBox{ReadOnly=true,Text=a};StyleInput(text);text.Font=new Font("Consolas",10);layout.Controls.Add(text,0,2);
             var copy=B(UiLang.T("Copia indirizzo pubblico"),delegate{Clipboard.SetText(a);status.Text=UiLang.T("Indirizzo pubblico copiato.");});actions.Remove(copy);layout.Controls.Add(copy,0,3);
